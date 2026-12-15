@@ -6,7 +6,7 @@
 // [출력] 상태가 바뀔 때만:  # 빛 켜짐 / # 바람 꺼짐 ...
 // [명령] (시리얼 모니터 줄 끝 = "새 줄")
 //   1 ~ 12   → 그 모듈 하나만 켜기/끄기 (자동으로 수동 모드 전환)
-//              1~4 블로워 B1~B4 / 5~8 할로겐 H1~H4 / 9~12 펌프 P1~P4 (지금 배선 기준)
+//              1 B1 · 2 B2 · 3 H1 · 4 H2 · 5 B3 · 6 B4 · 7 H3 · 8 H4 · 9~12 P1~P4 (지금 배선 기준)
 //   H1 255   → 이름 + 세기(0~255)로 켜기 (수동 모드 전환)
 //   SEQ      → 1번부터 12번까지 하나씩 1초씩 켰다 끔
 //   OFF      → 전부 끔
@@ -22,9 +22,11 @@ const unsigned long PUMP_MAX_MS = 3000;  // 펌프 연속 최대 시간. 넘으�
 const uint8_t LIGHT_LEVEL = 255; // 켤 때 세기 (0~255)
 const uint8_t WIND_LEVEL  = 255;
 const uint8_t WATER_LEVEL = 255;
-// 모듈 번호 배치 (지금 배선: 1~4번 모듈 = 블로워, 5~8번 모듈 = 할로겐)
-const uint8_t WIND_FIRST  = 0;   // 블로워가 꽂힌 첫 모듈 인덱스 (0 = 시리얼 1번)
-const uint8_t LIGHT_FIRST = 4;   // 할로겐이 꽂힌 첫 모듈 인덱스 (4 = 시리얼 5번)
+// 모듈 번호 배치 (지금 배선: 블로워 2개 · 할로겐 2개씩 번갈아, 핀 2~9 순서대로)
+// 그룹별 모듈 인덱스 (0 = 시리얼 1번). 배선을 바꾸면 여기만 수정
+const uint8_t WIND[4]  = {0, 1, 4, 5};    // 블로워: 시리얼 1, 2, 5, 6
+const uint8_t LIGHT[4] = {2, 3, 6, 7};    // 할로겐: 시리얼 3, 4, 7, 8
+const uint8_t WATER[4] = {8, 9, 10, 11};  // 펌프:   시리얼 9~12
 // 할로겐 서서히 켜기 (켜지는 순간 전류 폭주 → 어댑터 꺼짐/메가 리셋 방지)
 const uint8_t RAMP_STEP   = 4;   // 5ms마다 밝기 +4 → 약 0.3초에 최대
 const unsigned long STAGGER_MS = 400;  // 할로겐 여러 개를 켤 때 하나씩 이 간격으로
@@ -36,8 +38,8 @@ const uint8_t ECHO[NS] = {23, 25, 27};
 
 const uint8_t N = 12;
 const uint8_t PIN[N]  = {2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 44};
-const char*   NAME[N] = {"B1","B2","B3","B4","H1","H2","H3","H4","P1","P2","P3","P4"};
-// 인덱스: 블로워 0~3, 할로겐 4~7, 펌프 8~11 (위 WIND_FIRST / LIGHT_FIRST와 맞출 것)
+const char*   NAME[N] = {"B1","B2","H1","H2","B3","B4","H3","H4","P1","P2","P3","P4"};
+// 시리얼 번호 순서 = 모듈 순서 (위 WIND / LIGHT / WATER와 맞출 것)
 
 uint8_t level[N];          // 목표 세기
 uint8_t cur[N];            // 실제 출력 (할로겐은 서서히 따라감)
@@ -62,7 +64,7 @@ unsigned long waterSince = 0;
 char buf[24];
 uint8_t len = 0;
 
-bool isLight(uint8_t i) { return i >= LIGHT_FIRST && i < LIGHT_FIRST + 4; }
+bool isLight(uint8_t i) { for (uint8_t k = 0; k < 4; k++) if (LIGHT[k] == i) return true; return false; }
 
 void setOutD(uint8_t i, int v, unsigned long delayMs) {
   v = constrain(v, 0, 255);
@@ -76,8 +78,8 @@ void setOutD(uint8_t i, int v, unsigned long delayMs) {
   if (v == 0) on[i] = false;
 }
 void setOut(uint8_t i, int v) { setOutD(i, v, 0); }
-void setGroup(uint8_t from, uint8_t v) {
-  for (uint8_t i = from; i < from + 4; i++) setOutD(i, v, isLight(i) ? (i - from) * STAGGER_MS : 0);
+void setGroup(const uint8_t* g, uint8_t v) {
+  for (uint8_t k = 0; k < 4; k++) setOutD(g[k], v, isLight(g[k]) ? k * STAGGER_MS : 0);
 }
 
 void updateRamp() {
@@ -182,22 +184,22 @@ void report(const char* what, bool st) { Serial.print("# "); Serial.print(what);
 void autoControl() {
   // 빛: 초음파 3
   bool wantLight = isNear(2);
-  if (wantLight != lightOn) { lightOn = wantLight; setGroup(LIGHT_FIRST, lightOn ? LIGHT_LEVEL : 0); report("빛", lightOn); }
+  if (wantLight != lightOn) { lightOn = wantLight; setGroup(LIGHT, lightOn ? LIGHT_LEVEL : 0); report("빛", lightOn); }
 
   // 바람: 초음파 1
   bool wantWind = isNear(0);
-  if (wantWind != windOn) { windOn = wantWind; setGroup(WIND_FIRST, windOn ? WIND_LEVEL : 0); report("바람", windOn); }
+  if (wantWind != windOn) { windOn = wantWind; setGroup(WIND, windOn ? WIND_LEVEL : 0); report("바람", windOn); }
 
   // 물: 초음파 2 (최대 PUMP_MAX_MS, 사람이 떠나야 다시 작동)
   bool wantWater = isNear(1);
   if (!wantWater) pumpArmed = true;
   if (waterOn && millis() - waterSince > PUMP_MAX_MS) {
-    waterOn = false; pumpArmed = false; setGroup(8, 0);
+    waterOn = false; pumpArmed = false; setGroup(WATER, 0);
     Serial.println("# 물 꺼짐 (최대 시간 도달, 사람이 떠났다 다시 오면 재작동)");
   } else if (wantWater && pumpArmed && !waterOn) {
-    waterOn = true; waterSince = millis(); setGroup(8, WATER_LEVEL); report("물", true);
+    waterOn = true; waterSince = millis(); setGroup(WATER, WATER_LEVEL); report("물", true);
   } else if (!wantWater && waterOn) {
-    waterOn = false; setGroup(8, 0); report("물", false);
+    waterOn = false; setGroup(WATER, 0); report("물", false);
   }
 }
 
