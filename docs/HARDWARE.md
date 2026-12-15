@@ -1,6 +1,7 @@
 # 하드웨어 구성
 
-자세한 단계별 배선(구멍 번호까지): [화림 배선 가이드](https://claude.ai/artifact/6wCj9pQxZmSj1QKLhDh4qV)
+자세한 단계별 배선(구멍 번호까지): [wiring-guide.html](wiring-guide.html) (내려받아 브라우저로 열기) · [온라인 버전](https://claude.ai/artifact/6wCj9pQxZmSj1QKLhDh4qV)  
+코드 설명: [CODE.md](CODE.md)
 
 ## 전체 구조
 
