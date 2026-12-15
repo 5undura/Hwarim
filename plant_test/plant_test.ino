@@ -1,19 +1,19 @@
-// 화림 측정부 테스트: 우노 + BB-ADS1220 x4
+// 화림 측정부 테스트: 우노 + BB-ADS1220 x3 (식물 3개)
 // 시리얼 모니터/플로터 115200
-// 출력: 한 줄에 식물 1~4 전압(mV), 쉼표로 구분  ->  예) 12.345,-3.210,0.512,8.004
-//       (아두이노 IDE 시리얼 플로터에서 선 4개로 보여요. TouchDesigner Serial DAT에서도 그대로 사용)
+// 출력: 한 줄에 식물 1~3 전압(mV), 쉼표로 구분  ->  예) 12.345,-3.210,0.512
+//       (아두이노 IDE 시리얼 플로터에서 선 3개로 보여요. TouchDesigner Serial DAT에서도 그대로 사용)
 //
 // 배선 (가이드 2·3단계)
-//   SCLK(CLK) = 13, DOUT = 12, DIN = 11  (4개 공용)
-//   CS#   : 보드1=10, 보드2=9, 보드3=8, 보드4=7
-//   DRDY# : 보드1=2,  보드2=3, 보드3=4, 보드4=5
+//   SCLK(CLK) = 13, DOUT = 12, DIN = 11  (3개 공용)
+//   CS#   : 보드1=10, 보드2=9, 보드3=8
+//   DRDY# : 보드1=2,  보드2=3, 보드3=4
 //   측정  : IN0(+) - IN1(-) 차동, 내부 기준 2.048V
 
 #include <SPI.h>
 
-const uint8_t N = 4;
-const uint8_t CS[N]   = {10, 9, 8, 7};
-const uint8_t DRDY[N] = {2, 3, 4, 5};
+const uint8_t N = 3;
+const uint8_t CS[N]   = {10, 9, 8};
+const uint8_t DRDY[N] = {2, 3, 4};
 
 // ---- 설정 ----
 const uint8_t GAIN_BITS = 0b000;   // 000=x1, 001=x2, 010=x4, 011=x8, 100=x16, 101=x32, 110=x64, 111=x128
@@ -84,7 +84,7 @@ void setup() {
     Serial.print("/ DRDY="); Serial.println(digitalRead(DRDY[i]));
     command(CS[i], CMD_START);
   }
-  Serial.println("p1,p2,p3,p4");
+  Serial.println("p1,p2,p3");
 }
 
 void loop() {
