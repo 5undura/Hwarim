@@ -18,7 +18,7 @@
 const int  NEAR_CM      = 10;    // 이 거리(cm)보다 가까우면 "사람 있음"
 const uint8_t HITS_NEED = 2;     // 연속 몇 번 감지돼야 켤지 (잡음 방지)
 const unsigned long HOLD_MS     = 500;   // 사람이 사라진 뒤 이만큼 더 유지 (깜빡임 방지)
-const unsigned long PUMP_MAX_MS = 3000;  // 펌프 연속 최대 시간. 넘으면 끄고, 사람이 떠났다 다시 와야 재작동
+const unsigned long PUMP_MAX_MS = 1500;  // 펌프 연속 최대 시간. 넘으면 끄고, 사람이 떠났다 다시 와야 재작동
 const uint8_t LIGHT_LEVEL = 255; // 켤 때 세기 (0~255)
 const uint8_t WIND_LEVEL  = 255;
 const uint8_t WATER_LEVEL = 255;
