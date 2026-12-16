@@ -6,12 +6,14 @@
 |---|---|---|
 | `plant_test/` | 아두이노 우노 + BB-ADS1220 ×3 | 측정부. 식물 1~3 전압(mV)을 시리얼 115200으로 출력 |
 | `hwarim_control/` | 아두이노 메가 2560 | 제어부. 초음파 3개로 사람 감지 → 블로워·할로겐·펌프 12개 제어 |
+| `touchdesigner/` | 노트북 (TouchDesigner) | 비주얼·사운드. 측정부 신호를 받아 식물별 에셋과 음악을 반응시킴 |
 
 단계별 배선 가이드 전체(구멍 번호까지): [docs/wiring-guide.html](docs/wiring-guide.html) (내려받아 브라우저로 열기) · [온라인 버전](https://claude.ai/artifact/6wCj9pQxZmSj1QKLhDh4qV)
 
 ## 목차
 - [하드웨어 구성](#하드웨어-구성)
 - [코드 설명](#코드-설명)
+- [TouchDesigner](#touchdesigner)
 
 ---
 
@@ -164,3 +166,26 @@
 | `LIGHT_LEVEL` / `WIND_LEVEL` / `WATER_LEVEL` | 255 | 켤 때 세기 |
 | `WIND` / `LIGHT` / `WATER` | {0,1,4,5} / {2,3,6,7} / {8~11} | 그룹별 모듈 번호(0 = 시리얼 1번). 배선을 바꾸면 여기만 수정 |
 | `RAMP_STEP` / `STAGGER_MS` | 4 / 400 | 할로겐 서서히 켜기 속도 / 간격. 그래도 꺼지면 2 / 600으로 |
+
+---
+
+# TouchDesigner
+
+`touchdesigner/Hwarim_TouchDesigner.7z` (12/16 저녁 저장본, `전시_최종.37.toe`)
+
+### 들어 있는 것
+- `전시_최종.toe`: 프로젝트 (비주얼 + 사운드 + 센서 연결 + 효과음)
+- `01_비주얼`: 식물 FBX, 화면 조각 FBX, 셰이더, 맞춤 격자(`calib_grid.png`)
+- `02_사운드`: `plant_sound.tox`, `level_logic_v4.py`, 효과음 (Pixabay 무료, `출처.txt`)
+- `03_스크립트`: 처음부터 다시 세팅하는 스크립트와 현장 패치
+- `README_먼저읽기.txt`: 세팅 방법, 현장 조절 값
+
+### 일부러 뺀 것
+- **배경 음악 wav 4곡:** Artlist 라이선스 음원이라 공개 저장소에 올리면 안 돼요. 전시 PC 바탕화면 > `최종전시용파일` > `02_사운드`에 있어요.
+- 이전 저장본(Backup), TD 캐시(TDImportCache), 블렌더 원본
+
+### 여는 법
+1. 압축을 풀어 바탕화면에 `최종전시용파일`이라는 이름으로 둬요.
+2. `02_사운드`에 음악 4곡을 넣어요.
+3. `전시_최종.toe`를 열어요.
+4. 경로가 다르면 TD Textport에서 `03_스크립트/전시_한번에_세팅.py`를 실행해요. 자세한 내용은 압축 안의 README를 봐요.
