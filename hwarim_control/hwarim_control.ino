@@ -1,5 +1,5 @@
 // 화림 B (제어부) — Arduino Mega 2560
-// 초음파 3개: 1 → 바람(블로워 B1~B4) / 2 → 물(펌프 P1~P4) / 3 → 빛(할로겐 H1~H4)
+// 초음파 3개: 1 → 바람(블로워 B1~B4) / 2 → 빛(할로겐 H1~H4) / 3 → 물(펌프 P1~P4)
 // 사람이 NEAR_CM 보다 가까이 오면 켜짐, 멀어지면 꺼짐
 // 시리얼 115200
 //
@@ -15,8 +15,8 @@
 //   ?        → 현재 상태
 
 // ===== 바꾸기 쉬운 설정 =====
-const int  NEAR_CM      = 20;    // 이 거리(cm)보다 가까우면 "사람 있음"
-const uint8_t HITS_NEED = 5;     // 연속 몇 번 감지돼야 켤지 (잡음 방지)
+const int  NEAR_CM      = 100;    // 이 거리(cm)보다 가까우면 "사람 있음"
+const uint8_t HITS_NEED = 3;     // 연속 몇 번 감지돼야 켤지 (잡음 방지)
 const unsigned long HOLD_MS     = 500;   // 사람이 사라진 뒤 이만큼 더 유지 (깜빡임 방지)
 const unsigned long PUMP_MAX_MS = 1500;  // 펌프 연속 최대 시간. 넘으면 끄고, 사람이 떠났다 다시 와야 재작동
 const uint8_t LIGHT_LEVEL = 255; // 켤 때 세기 (0~255)
@@ -182,16 +182,16 @@ void updateNear(uint8_t s) {
 void report(const char* what, bool st) { Serial.print("# "); Serial.print(what); Serial.println(st ? " 켜짐" : " 꺼짐"); }
 
 void autoControl() {
-  // 빛: 초음파 3
-  bool wantLight = isNear(2);
+  // 빛: 초음파 2
+  bool wantLight = isNear(1);
   if (wantLight != lightOn) { lightOn = wantLight; setGroup(LIGHT, lightOn ? LIGHT_LEVEL : 0); report("빛", lightOn); }
 
   // 바람: 초음파 1
   bool wantWind = isNear(0);
   if (wantWind != windOn) { windOn = wantWind; setGroup(WIND, windOn ? WIND_LEVEL : 0); report("바람", windOn); }
 
-  // 물: 초음파 2 (최대 PUMP_MAX_MS, 사람이 떠나야 다시 작동)
-  bool wantWater = isNear(1);
+  // 물: 초음파 3 (최대 PUMP_MAX_MS, 사람이 떠나야 다시 작동)
+  bool wantWater = isNear(2);
   if (!wantWater) pumpArmed = true;
   if (waterOn && millis() - waterSince > PUMP_MAX_MS) {
     waterOn = false; pumpArmed = false; setGroup(WATER, 0);

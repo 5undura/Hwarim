@@ -63,14 +63,14 @@
 <rect x="534" y="712" width="112" height="44" rx="8" fill="#2b5fb3"/>
 <circle cx="566" cy="734" r="14" fill="#d7dde5"/><circle cx="614" cy="734" r="14" fill="#d7dde5"/>
 <text x="590" y="784" text-anchor="middle" font-size="18" font-weight="700" fill="#222">초음파 2</text>
-<text x="590" y="808" text-anchor="middle" font-size="16" font-weight="700" fill="#16a3a3">→ 물 4개 켜짐</text>
+<text x="590" y="808" text-anchor="middle" font-size="16" font-weight="700" fill="#e3a008">→ 빛 4개 켜짐</text>
 <path d="M590 818 l0 34 m-10 -12 l10 12 l10 -12" stroke="#999" stroke-width="2" fill="none"/>
 <rect x="814" y="712" width="112" height="44" rx="8" fill="#2b5fb3"/>
 <circle cx="846" cy="734" r="14" fill="#d7dde5"/><circle cx="894" cy="734" r="14" fill="#d7dde5"/>
 <text x="870" y="784" text-anchor="middle" font-size="18" font-weight="700" fill="#222">초음파 3</text>
-<text x="870" y="808" text-anchor="middle" font-size="16" font-weight="700" fill="#e3a008">→ 빛 4개 켜짐</text>
+<text x="870" y="808" text-anchor="middle" font-size="16" font-weight="700" fill="#16a3a3">→ 물 4개 켜짐</text>
 <path d="M870 818 l0 34 m-10 -12 l10 12 l10 -12" stroke="#999" stroke-width="2" fill="none"/>
-<text x="590" y="882" text-anchor="middle" font-size="18" fill="#555">관객 쪽 (20cm 안으로 다가오면 켜짐)</text>
+<text x="590" y="882" text-anchor="middle" font-size="18" fill="#555">관객 쪽 (1m 안으로 다가오면 켜짐)</text>
 <text x="1090" y="190" font-size="20" font-weight="700" fill="#222">범례</text>
 <circle cx="1104" cy="224" r="8" fill="#16a3a3"/>
 <text x="1132" y="230" font-size="15" fill="#333">잎 전극 패드 2장 (같은 잎, 2~3cm)</text>
